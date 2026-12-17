@@ -15,7 +15,7 @@ let user;
 const log=m=>document.getElementById("log").textContent+=m+"\n";
 async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
 function onIncomplete(p){log("Incomplete: "+p.identifier);post("/api/complete",{paymentId:p.identifier,txid:p.transaction.txid});}
-Pi.authenticate(["username","payments"],onIncomplete).then(a=>{
+Pi.authenticate(["username","payments,"wallet_address""],onIncomplete).then(a=>{
 user=a.user;document.getElementById("s").textContent="Bonjour "+user.username;
 }).catch(e=>log("Auth error: "+e));
 document.getElementById("pay").onclick=()=>{
