@@ -1,3 +1,30 @@
 <!DOCTYPE html>
-<html><head><title>Saopaye</title></head>
-<body><h1>Saopaye</h1><p>Bienvenue sur Saopaye</p></body></html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saopaye</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>body{font-family:sans-serif;text-align:center;padding:30px}button{padding:15px 25px;margin:10px;font-size:17px;border-radius:10px}</style>
+</head><body>
+<h1>Saopaye</h1><p id="s">Connexion Pi...</p>
+<button id="pay">Payer 0.01 Pi (test)</button><br>
+<button id="reward">Recevoir 0.01 Pi (test)</button>
+<pre id="log" style="text-align:left;white-space:pre-wrap"></pre>
+<script>
+Pi.init({version:"2.0",sandbox:true});
+let user;
+const log=m=>document.getElementById("log").textContent+=m+"\n";
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
+function onIncomplete(p){log("Incomplete: "+p.identifier);post("/api/complete",{paymentId:p.identifier,txid:p.transaction.txid});}
+Pi.authenticate(["username","payments"],onIncomplete).then(a=>{
+user=a.user;document.getElementById("s").textContent="Bonjour "+user.username;
+}).catch(e=>log("Auth error: "+e));
+document.getElementById("pay").onclick=()=>{
+Pi.createPayment({amount:0.01,memo:"Saopaye test",metadata:{type:"test"}},{
+onReadyForServerApproval:id=>{log("Approve "+id);post("/api/approve",{paymentId:id});},
+onReadyForServerCompletion:(id,txid)=>{log("Complete "+txid);post("/api/complete",{paymentId:id,txid}).then(d=>log(JSON.stringify(d)));},
+onCancel:id=>log("Cancel "+id),onError:(e,p)=>log("Error "+e)
+});};
+document.getElementById("reward").onclick=async()=>{
+log("A2U en cours...");
+const d=await post("/api/a2u",{uid:user.uid});log(JSON.stringify(d));};
+</script></body></html>
