@@ -10,7 +10,7 @@
 <button id="reward">Recevoir 0.01 Pi (test)</button>
 <pre id="log" style="text-align:left;white-space:pre-wrap"></pre>
 <script>
-Pi.init({version:"2.0",sandbox:true});
+Pi.init({version:"2.0",sandbox:false});
 let user;
 const log=m=>document.getElementById("log").textContent+=m+"\n";
 async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
