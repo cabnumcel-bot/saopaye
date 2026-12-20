@@ -46,6 +46,7 @@
     Pi.authenticate(["username","payments","wallet_address"], onIncomplete)
       .then(a => {
         user = a.user;
+        log("TON UID: " + user.uid);
         document.getElementById("s").textContent = "Bonjour " + user.username;
         log("Connecté: " + user.username);
       })
