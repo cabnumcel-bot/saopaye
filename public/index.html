@@ -1,78 +1,41 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saopaye</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-  body{font-family:sans-serif;text-align:center;padding:30px;background:#f5f5ff}
-  h1{color:#6a1b9a}
-  button{padding:15px 25px;margin:10px;font-size:17px;border-radius:12px;border:none;background:#6a1b9a;color:white;cursor:pointer;width:280px}
-  button:active{transform:scale(0.97)}
-  #log{background:white;padding:15px;text-align:left;white-space:pre-wrap;border-radius:10px;margin-top:20px;min-height:80px}
+body{font-family:Arial,sans-serif;text-align:center;padding:40px 20px;background:#f5f5f5}
+h1{color:#6b21a8}
+button{background:#6b21a8;color:white;border:none;padding:15px 30px;font-size:18px;border-radius:10px;cursor:pointer;margin:10px}
+#status{margin-top:20px;font-size:16px}
 </style>
 </head>
 <body>
 <h1>Saopaye</h1>
-<p>Testnet - Ecosystème Pi</p>
-<p id="s">Pas connecté</p>
-
-<button id="login">Se connecter avec Pi</button><br>
-<button id="pay">Payer 0.01 Pi (test)</button><br>
-<button id="reward">Recevoir 0.01 Pi (test)</button>
-
-<pre id="log">En attente...</pre>
-
+<p>Bienvenue sur Saopaye Mainnet</p>
+<button id="loginBtn">Se connecter avec Pi</button>
+<div id="status">Pas connecté</div>
 <script>
-  // Détecte auto : si on est sur sandbox ou mainnet
-  const isSandbox = location.hostname.includes('testnet') || location.hostname.includes('sandbox');
-  Pi.init({ version: "2.0", sandbox: isSandbox });
-
-  let user = null;
-  const log = m => document.getElementById("log").textContent += "\n" + m;
-
-  async function post(url, body){
-    const r = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
-    return r.json();
+const WORKER_URL = "https://saopaye-mainnet.cabnumcel.workers.dev";
+Pi.init({ version: "2.0", sandbox: false });
+function onIncompletePaymentFound(payment){ console.log(payment); }
+document.getElementById("loginBtn").onclick = async function(){
+  const status = document.getElementById("status");
+  status.innerText = "Clic Connexion...";
+  try{
+    const auth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
+    status.innerText = "✅ Bienvenue " + auth.user.username;
+    await fetch(WORKER_URL + "/auth", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({accessToken: auth.accessToken})
+    });
+  }catch(e){
+    status.innerText = "Erreur : " + e.message;
   }
-
-  function onIncomplete(p){ log("Paiement incomplet: " + JSON.stringify(p)); }
-
-  document.getElementById("login").onclick = () => {
-    log("Tentative de connexion...");
-    // OBLIGATOIRE : ça ne marche que dans Pi Browser
-    if (typeof Pi === "undefined") { log("Erreur: Pi SDK non chargé"); return; }
-    Pi.authenticate(["username","payments","wallet_address"], onIncomplete)
-      .then(a => {
-        user = a.user;
-        log("TON UID: " + user.uid);
-        document.getElementById("s").textContent = "Bonjour " + user.username;
-        log("Connecté: " + user.username);
-      })
-      .catch(e => log("Auth error: " + e));
-  };
-
-  document.getElementById("pay").onclick = async () => {
-    if(!user){ log("Connecte-toi d'abord"); return; }
-    try{
-      const id = await Pi.createPayment({ amount: 0.01, memo: "Saopaye test", metadata: { type: "test" } }, {
-        onReadyForServerApproval: async (id) => { log("Approve: " + id); const r = await post("/api/payments/approve", { paymentId: id }); log("approve -> " + JSON.stringify(r)); },
-        onReadyForServerCompletion: async (id, tx) => { log("Complete: " + id + " " + tx); const r = await post("/api/payments/complete", { paymentId: id, txid: tx }); log("complete -> " + JSON.stringify(r)); },
-        onCancel: (id) => log("Cancel: " + id),
-        onError: (e, p) => log("Error: " + e)
-      });
-      log("createPayment -> " + id);
-    }catch(e){ log("Pay error: " + e); }
-  };
-
-  document.getElementById("reward").onclick = async () => {
-    if(!user){ log("Connecte-toi d'abord"); return; }
-    try{
-      const r = await post("/api/reward", { uid: user.uid, username: user.username });
-      log("reward -> " + JSON.stringify(r));
-    }catch(e){ log("Reward error: " + e); }
-  };
+};
 </script>
 </body>
 </html>
