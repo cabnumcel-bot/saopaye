@@ -28,11 +28,6 @@ document.getElementById("loginBtn").onclick = async function(){
   try{
     const auth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
     status.innerText = "✅ Bienvenue " + auth.user.username;
-    await fetch(WORKER_URL + "/auth", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({accessToken: auth.accessToken})
-    });
   }catch(e){
     status.innerText = "Erreur : " + e.message;
   }
@@ -47,7 +42,7 @@ document.getElementById("payBtn").onclick = function(){
   }, {
     onReadyForServerApproval: async function(paymentId){
       status.innerText = "Approbation serveur...";
-      await fetch(WORKER_URL + "/payments/approve", {
+      await fetch(WORKER_URL + "/api/approve", {
         method: "POST",
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify({paymentId: paymentId})
@@ -55,7 +50,7 @@ document.getElementById("payBtn").onclick = function(){
     },
     onReadyForServerCompletion: async function(paymentId, txid){
       status.innerText = "Finalisation serveur...";
-      await fetch(WORKER_URL + "/payments/complete", {
+      await fetch(WORKER_URL + "/api/complete", {
         method: "POST",
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify({paymentId: paymentId, txid: txid})
