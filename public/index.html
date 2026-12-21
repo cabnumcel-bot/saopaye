@@ -16,6 +16,7 @@ button{background:#6b21a8;color:white;border:none;padding:15px 30px;font-size:18
 <h1>Saopaye</h1>
 <p>Bienvenue sur Saopaye Mainnet</p>
 <button id="loginBtn">Se connecter avec Pi</button>
+<button id="payBtn">Payer 0.01 Pi</button>
 <div id="status">Pas connecté</div>
 <script>
 const WORKER_URL = "https://saopaye-mainnet.cabnumcel.workers.dev";
@@ -35,6 +36,39 @@ document.getElementById("loginBtn").onclick = async function(){
   }catch(e){
     status.innerText = "Erreur : " + e.message;
   }
+};
+document.getElementById("payBtn").onclick = function(){
+  const status = document.getElementById("status");
+  status.innerText = "Clic Paiement...";
+  Pi.createPayment({
+    amount: 0.01,
+    memo: "Test Saopaye Mainnet",
+    metadata: { type: "test" }
+  }, {
+    onReadyForServerApproval: async function(paymentId){
+      status.innerText = "Approbation serveur...";
+      await fetch(WORKER_URL + "/payments/approve", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({paymentId: paymentId})
+      });
+    },
+    onReadyForServerCompletion: async function(paymentId, txid){
+      status.innerText = "Finalisation serveur...";
+      await fetch(WORKER_URL + "/payments/complete", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({paymentId: paymentId, txid: txid})
+      });
+      status.innerText = "✅ Paiement terminé " + txid;
+    },
+    onCancel: function(paymentId){
+      status.innerText = "Paiement annulé";
+    },
+    onError: function(error, payment){
+      status.innerText = "Erreur paiement : " + error.message;
+    }
+  });
 };
 </script>
 </body>
