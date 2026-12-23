@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #f2f4f8;
+  --color-surface: #ffffff;
+  --color-foreground: #1f1b2e;
+  --color-brand: #6d28d9;
+  --color-brand-soft: #f3edff;
+  --color-muted: #5b5f73;
+  --color-line: #e1e5ee;
+  --color-navy: #122e9e;
+  --color-navy-deep: #0a1a63;
+  --color-brand-deep: #4c1d95;
+  --color-sun: #facc15;
+  --color-on-dark: #ffffff;
+  --color-market: #178a3c;
+  --color-hotel: #2b5cff;
+  --color-edu: #ffc107;
+  --color-travel: #0e9a8b;
+  --color-daily: #6d28d9;
+  --color-sport: #f5a65b;
+  --color-pi: #fdba74;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+@keyframes sp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sp-shine {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes sp-home-sun {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sp-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sp-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sp-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sp-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.sp-splash {
+  animation: sp-fade-out 0.4s ease-in 3.6s both;
+}
+
+.sp-rays {
+  transform-origin: 100px 100px;
+  animation: sp-spin 14s linear infinite;
+}
+
+.sp-sun-in {
+  animation: sp-fade-in 0.9s ease-out both;
+}
+
+.sp-gold-text {
+  background: linear-gradient(100deg, #b8860b 0%, #f5c542 35%, #fff6c8 50%, #f5c542 65%, #b8860b 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: sp-shine 2.2s linear infinite;
+}
+
+.sp-tagline {
+  opacity: 0;
+  animation: sp-fade-in 0.8s ease-out 0.9s forwards;
+}
+
+.sp-slide-next {
+  animation: sp-slide-next 0.3s ease-out both;
+}
+
+.sp-slide-prev {
+  animation: sp-slide-prev 0.3s ease-out both;
+}
+
+.sp-home-sun {
+  animation: sp-home-sun 4s ease-in-out both;
+}
+
+@keyframes sp-wave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes sp-float {
+  from {
+    transform: translateY(-3px) rotate(-0.4deg);
+  }
+  to {
+    transform: translateY(3px) rotate(0.4deg);
+  }
+}
+
+@keyframes sp-glint {
+  from {
+    opacity: 0.15;
+    transform: scaleX(0.6);
+  }
+  to {
+    opacity: 0.85;
+    transform: scaleX(1.1);
+  }
+}
+
+.sp-ocean {
+  background: linear-gradient(to bottom, #3a8dff 0%, #1e6bd6 55%, #0b4aa8 100%);
+}
+
+.sp-wave {
+  width: 200%;
+  animation: sp-wave 9s linear infinite;
+}
+
+.sp-wave-slow {
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+
+.sp-float {
+  animation: sp-float 3.2s ease-in-out infinite alternate;
+}
+
+.sp-glint {
+  animation: sp-glint 2.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-slide-next,
+  .sp-slide-prev {
+    animation: none;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: #f2f4f8;
+  color: #1f1b2e;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
